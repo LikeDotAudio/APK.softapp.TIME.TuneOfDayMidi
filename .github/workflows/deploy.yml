@@ -1,0 +1,90 @@
+name: Deploy
+
+# THIS FILE HAS NEVER RUN, AND CANNOT RUN WHERE IT SITS.
+#
+# GitHub Actions reads workflows from `.github/workflows/` at the REPOSITORY
+# ROOT and nowhere else. This repository's root holds one workflow, `ci.yml`,
+# so nothing here has ever fired: `tuneofday.like.audio` has never been
+# published by this file, and the three secrets it names below are either
+# unset or being consumed by something else. Publishing in this monorepo goes
+# through the root `ci.yml` and the FTPS publish skills.
+#
+# It is kept rather than deleted because the reasoning in it is real and worth
+# reusing if the job is ever promoted to a dispatchable root target. Ten such
+# files sit under `APK:Softapps/`, several triggering on `push: main`, so each
+# is one `mv` away from deploying unconditionally; whether they are deleted or
+# promoted is one decision taken once, not ten times. See PLAN-210.01.
+#
+# WHAT IT WOULD DO IF IT WERE AT THE ROOT:
+# Publishes the site to tuneofday.like.audio over FTPS on every push to main.
+#
+# Credentials come from repository secrets — FTP_SERVER, FTP_USERNAME and
+# FTP_PASSWORD — and are never committed. The deploy action keeps a
+# .ftp-deploy-sync-state.json file on the server so subsequent runs upload
+# only what actually changed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Log the changes that would be made without uploading anything'
+        type: boolean
+        default: false
+
+# Never let two deploys write to the server at once, and never cancel one
+# midway — a half-finished upload leaves the live site broken.
+concurrency:
+  group: deploy-ftps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Publish over FTPS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+
+      - name: Upload over FTPS
+        # Pinned to the commit behind v4.4.0 rather than a mutable tag, because
+        # this step is handed the FTP credentials.
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+
+          # Explicit FTPS (AUTH TLS on the control port), confirmed working
+          # against the Pure-FTPd server on port 21.
+          protocol: ftps
+          port: 21
+
+          # The server's TLS certificate does not carry tuneofday.like.audio as
+          # a subject name, so strict validation fails on a hostname mismatch.
+          # The transport is still encrypted; it is the identity check that is
+          # skipped. Switch this to strict once the host serves a matching cert.
+          security: loose
+
+          local-dir: ./
+          # The FTP account lands directly in its own document root (the login
+          # directory holds cgi-bin and nothing else), so no subdirectory is
+          # needed. Override with an FTP_SERVER_DIR repository variable if that
+          # ever changes.
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+
+          dry-run: ${{ inputs.dry_run || false }}
+
+          # Supplying this list replaces the action's built-in defaults, so the
+          # git excludes have to be repeated here explicitly.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            run.py
+            README.md

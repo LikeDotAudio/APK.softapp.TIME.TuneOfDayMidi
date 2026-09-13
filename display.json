@@ -1,0 +1,16 @@
+{
+  "id": "TIME-TuneOfDay",
+  "name": "Tune Of Day",
+  "icon": "🎼",
+  "entry": "index.htm",
+  "tech": "web",
+  "group": "Utilities",
+  "subGroup": "Instruments",
+  "kind": "web",
+  "class": "execution",
+  "role": "execution",
+  "stage": null,
+  "description": "A generative music engine seeded by the date and the time on the clock: chords, two arpeggiators and drums, synthesised live in Web Audio with no samples. Move the clock hands and the tune changes. Sends Web MIDI out, one channel per instrument.",
+  "topic": "APK.audio/Gui/Softapps/TIME/TuneOfDay",
+  "feeds": []
+}
