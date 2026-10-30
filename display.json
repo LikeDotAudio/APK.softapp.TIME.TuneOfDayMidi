@@ -10,7 +10,7 @@
   "class": "execution",
   "role": "execution",
   "stage": null,
-  "description": "A generative music engine seeded by the date and the time on the clock: chords, two arpeggiators and drums, synthesised live in Web Audio with no samples. Move the clock hands and the tune changes. Sends Web MIDI out, one channel per instrument.",
+  "description": "A generative music engine seeded by the date and the time on the clock: chords, eight arpeggiators, bass, bass-arp, lead and pad parts and drums, synthesised live in Web Audio with no samples. Move the clock hands and the tune changes. Sends Web MIDI out, each part on a configurable channel.",
   "topic": "APK.audio/Gui/Softapps/TIME/TuneOfDay",
   "feeds": []
 }
