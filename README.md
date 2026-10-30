@@ -1,21 +1,68 @@
 # TIME.TuneOfDayMidi
 
-> ⏱️ **Time Tuneofdaymidi** — Time, Scheduling & Synch Controls module for the  ecosystem.
+> 🎼 **Tune Of Day** — a generative music engine seeded by the date and the time on the clock. Chords, leads, arpeggiators, bass, pads and drums are synthesised live in Web Audio (no samples) and mirrored to Web MIDI with a channel chosen per part. Move the clock hands and the tune changes.
 
 ---
 
 ## 🧩 Architectural Role
-* **Family**: 
-* **Category**: 
-* **Pipeline Stage**: 
+* **Family**: TIME (time, scheduling and sync)
+* **Category**: Utilities / Instruments (`display.json` `group` / `subGroup`)
+* **Pipeline Stage**: none (`display.json` `stage: null`) — a standalone instrument; it publishes nothing on the bus
 
 ---
 
 ## ⚙️ Repository Overview
-This repository is a modular, standalone component of the  Softapps suite. It operates as an independent Git repository integrated as a submodule under .
+A standalone Git repository, mounted as a submodule at `PODS/POD.THIN/Softapps/TIME/TIME.TuneOfDayMidi` in the APK.audio monorepo. Plain ES modules, no build step and no dependencies.
+
+`index.htm` is one `<div id="app">` and one module script; `src/layout.js` builds every element of the interface.
+
+| File | What it does |
+|---|---|
+| `src/main.js` | The state coordinator: owns `state`, `regenerate()`, the minute tick, the lock/export |
+| `src/clock.js` | The SVG clock: drag the hour/minute hands, AM/PM, digital readout |
+| `src/chords.js` | Theory: chord formulas, scale modes, genre progression profiles, key modulation |
+| `src/arpeggiator.js` | Arpeggio patterns seeded from the date and the minute |
+| `src/sound.js` | Web Audio synth voices |
+| `src/drums.js` | Synthesised kick, snare, hi-hat |
+| `src/midiOut.js` | Web MIDI out. `MIDI_PARTS` lists 47 parts — Chords 1–5, Lead 1–4, Arp 1–8, Bass 1–5, Bass Arp 1–5, Pad 1–5, and kick/snare/hat for Drum kits 1–5 — each with a default channel (1–8 by layer index; drum kit N on channel N) and GM program; per-part enable, output, channel, velocity; panic |
+| `src/layout.js` | Builds the DOM and the option lists (`LISTS`) |
+| `src/tabMatrix.js`, `src/tabKeyboard.js`, `src/tabSettings.js` | The tabs |
+| `src/settings*.js` | Settings panels: Chords, Drums, Arp 1 / Arp 2 (`settingsArpGeneric.js`), MIDI |
+| `src/saveIt.js` | "Save & Recreate Vibe" — a copyable text summary of the current settings |
+| `src/style.js`, `src/style.css` | Styling |
+| `run.py` | Local static server |
+| `.github/workflows/deploy.yml` | FTPS publish to `tuneofday.like.audio` (see the note under Usage) |
+
+### Inputs and outputs
+* **Seed**: `state.date`, `state.hour`, `state.minute`. With the clock unlocked, the hands follow the system clock, advancing once a minute.
+* **Audio**: Web Audio, in the page. **MIDI**: Web MIDI (`navigator.requestMIDIAccess({ sysex: false })`), only after you enable it in the MIDI panel.
+* **Export**: locking the tune downloads `tune-of-day-settings-<timestamp>.json` (the state plus MIDI status). There is no import, no `localStorage`, no network call.
 
 ---
 
 ## 🚀 Usage & Integration
-* **Web Portal Entry**:  / 
-* **Remote Repository**: 
+* **Web Portal Entry**: `index.htm` — the OS shell tile "Tune Of Day" (`display.json`, topic `APK.audio/Gui/Softapps/TIME/TuneOfDay`)
+* **Remote Repository**: https://github.com/LikeDotAudio/APK.softapp.TIME.TuneOfDayMidi.git
+
+```bash
+python3 run.py      # serves this folder on http://localhost:8000 (next free port up to 8099) and opens a browser
+```
+Any static server works; the page must be served over HTTP for ES modules. There are no tests.
+
+> ⚠️ `.github/workflows/deploy.yml` says it "has never run, and cannot run where it sits" because it is not at the repository root. That was true inside the monorepo; in this repository it *is* at the root, so on GitHub it is a live workflow that publishes over FTPS on every push to `main`, if the `FTP_*` secrets are set.
+
+---
+
+## 🏛 Philosophy
+
+* **The clock is the seed.** The same date, hour and minute always give the same tune; only the handlers in `src/main.js` may write those three, and only `regenerate()` writes the derived block (`derivedBpm`, `keyName`, `chords`, …) (`src/main.js` header).
+* **One plain state object, no framework.** `state` is shared by reference; panels own their own keys and call back through `regenerate()` (`src/main.js`).
+* **Synthesised, never sampled.** Every voice and drum is built from Web Audio nodes (`src/sound.js`, `src/drums.js`).
+* **Routing is not music.** MIDI routing lives in its own panel and controller and is not part of the seeded state (`src/settingsMidi.js`, `src/midiOut.js`).
+* **Never leave a device with notes stuck on.** `pagehide` sends a MIDI panic (`src/main.js`).
+* **Accessibility is declared where the DOM is generated.** With no static markup, `src/layout.js` is the whole accessible surface, so labels and roles are written there (`src/layout.js` header).
+
+---
+
+## 🛣 Plans
+Plans live only in the monorepo roadmap: `Documentation/🛣Roadmap/roadmap.htm`.
