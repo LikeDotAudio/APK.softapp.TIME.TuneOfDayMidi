@@ -42,5 +42,5 @@ Loop button ──► processPlaybackEngine()  per step:
 ## MIDI parts
 
 47 parts in seven layers — Chords 1–5, Lead 1–4, Arp 1–8, Bass 1–5, Bass Arp 1–5, Pad 1–5, Drum
-kits 1–5 (kick, snare, hat). Part N defaults to channel N, all enabled. Drums use GM keys 36/38/42;
-set a kit to channel 10 for a GM device (no program change is sent on 10).
+kits 1–5 (kick, snare, hat). Melodic part N defaults to channel N, all enabled. Drums use GM keys
+36/38/42 and every kit defaults to channel 10 (no program change is sent on 10).

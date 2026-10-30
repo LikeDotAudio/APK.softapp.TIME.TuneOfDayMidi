@@ -9,16 +9,16 @@
  * Parts and their default channels (MIDI_PARTS below is the source of truth):
  *   47 parts in seven layers. Each layer numbers its parts from 1, and part N
  *   defaults to channel N: Chords 1-5, Lead 1-4, Arp 1-8, Bass 1-5,
- *   Bass Arp 1-5, Pad 1-5, and Drum kits 1-5 (kick, snare and hat of kit N
- *   all on channel N). So channels 1-8 are shared across layers and nothing
- *   defaults to channel 10. Every part is enabled; the per-part channel is
+ *   Bass Arp 1-5, Pad 1-5; Drum kits 1-5 (kick, snare, hat) all default to
+ *   channel 10, the GM percussion channel the MIDI panel says they use. The
+ *   melodic channels 1-8 are shared across layers. Every part is enabled; the per-part channel is
  *   changed in the MIDI panel (setPartChannel). Parts sharing a channel also
  *   share its program: sendAllProgramChanges walks MIDI_PARTS in order, so the
  *   last part on a channel (enabled or not) sets the program the device keeps.
  *
  * Drums send General MIDI percussion KEY numbers (GM_DRUM_NOTES: 36 / 38 / 42),
- * which a GM device only plays as drums on channel 10. Route a kit to 10 for
- * that; a part on channel 10 is never sent a program change
+ * which a GM device only plays as drums on channel 10 -- hence their default
+ * there; a part on channel 10 is never sent a program change
  * (sendProgramChangeFor), because on 10 a program selects the kit, not a voice.
  *
  * TIMING
@@ -98,26 +98,27 @@ export const MIDI_PARTS = [
     { key: 'pad4',      label: 'Pad 4 (Poly)',    defaultChannel: 4,  gmProgram: 92, color: '#115e59' },
     { key: 'pad5',      label: 'Pad 5 (Halo)',    defaultChannel: 5,  gmProgram: 95, color: '#134e4a' },
 
-    // 5 Drum Kits (Kit 1..5 -> Channel 1..5)
-    { key: 'drum1_kick',  label: 'Drum 1 Kick',  defaultChannel: 1,  gmProgram: 0, color: '#f43f5e' },
-    { key: 'drum1_snare', label: 'Drum 1 Snare', defaultChannel: 1,  gmProgram: 0, color: '#f43f5e' },
-    { key: 'drum1_hat',   label: 'Drum 1 Hat',   defaultChannel: 1,  gmProgram: 0, color: '#f43f5e' },
+    // 5 Drum Kits, all on channel 10: they send GM percussion KEYS
+    // (GM_DRUM_NOTES), which a GM device plays as drums only there.
+    { key: 'drum1_kick',  label: 'Drum 1 Kick',  defaultChannel: 10, gmProgram: 0, color: '#f43f5e' },
+    { key: 'drum1_snare', label: 'Drum 1 Snare', defaultChannel: 10, gmProgram: 0, color: '#f43f5e' },
+    { key: 'drum1_hat',   label: 'Drum 1 Hat',   defaultChannel: 10, gmProgram: 0, color: '#f43f5e' },
 
-    { key: 'drum2_kick',  label: 'Drum 2 Kick',  defaultChannel: 2,  gmProgram: 0, color: '#fb7185' },
-    { key: 'drum2_snare', label: 'Drum 2 Snare', defaultChannel: 2,  gmProgram: 0, color: '#fb7185' },
-    { key: 'drum2_hat',   label: 'Drum 2 Hat',   defaultChannel: 2,  gmProgram: 0, color: '#fb7185' },
+    { key: 'drum2_kick',  label: 'Drum 2 Kick',  defaultChannel: 10, gmProgram: 0, color: '#fb7185' },
+    { key: 'drum2_snare', label: 'Drum 2 Snare', defaultChannel: 10, gmProgram: 0, color: '#fb7185' },
+    { key: 'drum2_hat',   label: 'Drum 2 Hat',   defaultChannel: 10, gmProgram: 0, color: '#fb7185' },
 
-    { key: 'drum3_kick',  label: 'Drum 3 Kick',  defaultChannel: 3,  gmProgram: 0, color: '#fda4af' },
-    { key: 'drum3_snare', label: 'Drum 3 Snare', defaultChannel: 3,  gmProgram: 0, color: '#fda4af' },
-    { key: 'drum3_hat',   label: 'Drum 3 Hat',   defaultChannel: 3,  gmProgram: 0, color: '#fda4af' },
+    { key: 'drum3_kick',  label: 'Drum 3 Kick',  defaultChannel: 10, gmProgram: 0, color: '#fda4af' },
+    { key: 'drum3_snare', label: 'Drum 3 Snare', defaultChannel: 10, gmProgram: 0, color: '#fda4af' },
+    { key: 'drum3_hat',   label: 'Drum 3 Hat',   defaultChannel: 10, gmProgram: 0, color: '#fda4af' },
 
-    { key: 'drum4_kick',  label: 'Drum 4 Kick',  defaultChannel: 4,  gmProgram: 0, color: '#fecdd3' },
-    { key: 'drum4_snare', label: 'Drum 4 Snare', defaultChannel: 4,  gmProgram: 0, color: '#fecdd3' },
-    { key: 'drum4_hat',   label: 'Drum 4 Hat',   defaultChannel: 4,  gmProgram: 0, color: '#fecdd3' },
+    { key: 'drum4_kick',  label: 'Drum 4 Kick',  defaultChannel: 10, gmProgram: 0, color: '#fecdd3' },
+    { key: 'drum4_snare', label: 'Drum 4 Snare', defaultChannel: 10, gmProgram: 0, color: '#fecdd3' },
+    { key: 'drum4_hat',   label: 'Drum 4 Hat',   defaultChannel: 10, gmProgram: 0, color: '#fecdd3' },
 
-    { key: 'drum5_kick',  label: 'Drum 5 Kick',  defaultChannel: 5,  gmProgram: 0, color: '#ffe4e6' },
-    { key: 'drum5_snare', label: 'Drum 5 Snare', defaultChannel: 5,  gmProgram: 0, color: '#ffe4e6' },
-    { key: 'drum5_hat',   label: 'Drum 5 Hat',   defaultChannel: 5,  gmProgram: 0, color: '#ffe4e6' }
+    { key: 'drum5_kick',  label: 'Drum 5 Kick',  defaultChannel: 10, gmProgram: 0, color: '#ffe4e6' },
+    { key: 'drum5_snare', label: 'Drum 5 Snare', defaultChannel: 10, gmProgram: 0, color: '#ffe4e6' },
+    { key: 'drum5_hat',   label: 'Drum 5 Hat',   defaultChannel: 10, gmProgram: 0, color: '#ffe4e6' }
 ];
 
 // General MIDI percussion key map (GM plays these as drums on channel 10)
