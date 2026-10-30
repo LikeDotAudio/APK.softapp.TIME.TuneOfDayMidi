@@ -24,7 +24,7 @@ A standalone Git repository, mounted as a submodule at `PODS/POD.THIN/Softapps/T
 | `src/arpeggiator.js` | Arpeggio patterns seeded from the date and the minute |
 | `src/sound.js` | Web Audio synth voices |
 | `src/drums.js` | Synthesised kick, snare, hi-hat |
-| `src/midiOut.js` | Web MIDI out. `MIDI_PARTS` lists 47 parts — Chords 1–5, Lead 1–4, Arp 1–8, Bass 1–5, Bass Arp 1–5, Pad 1–5, and kick/snare/hat for Drum kits 1–5 — each with a default channel (1–8 by layer index; drum kit N on channel N) and GM program; per-part enable, output, channel, velocity; panic |
+| `src/midiOut.js` | Web MIDI out. `MIDI_PARTS` lists 47 parts — Chords 1–5, Lead 1–4, Arp 1–8, Bass 1–5, Bass Arp 1–5, Pad 1–5, and kick/snare/hat for Drum kits 1–5 — each with a default channel (part N of a layer on channel N, so 1–8 shared across layers and nothing on 10) and GM program; per-part enable, output, channel, velocity; panic |
 | `src/layout.js` | Builds the DOM and the option lists (`LISTS`) |
 | `src/tabMatrix.js`, `src/tabKeyboard.js`, `src/tabSettings.js` | The tabs |
 | `src/settings*.js` | Settings panels: Chords, Drums, Arp 1 / Arp 2 (`settingsArpGeneric.js`), MIDI |
@@ -49,7 +49,7 @@ python3 run.py      # serves this folder on http://localhost:8000 (next free por
 ```
 Any static server works; the page must be served over HTTP for ES modules. There are no tests.
 
-> ⚠️ `.github/workflows/deploy.yml` says it "has never run, and cannot run where it sits" because it is not at the repository root. That was true inside the monorepo; in this repository it *is* at the root, so on GitHub it is a live workflow that publishes over FTPS on every push to `main`, if the `FTP_*` secrets are set.
+> ⚠️ `.github/workflows/deploy.yml` is a live workflow here: it tries to publish over FTPS to `tuneofday.like.audio` on every push to `main`, and fails, because the repository has no `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` secrets. Set them or delete the workflow — the owner's decision.
 
 ---
 
@@ -63,6 +63,9 @@ Any static server works; the page must be served over HTTP for ES modules. There
 * **Accessibility is declared where the DOM is generated.** With no static markup, `src/layout.js` is the whole accessible surface, so labels and roles are written there (`src/layout.js` header).
 
 ---
+
+## 📚 Wiki
+The depth lives in the wiki: [Documentation/README.md](Documentation/README.md) — principles, architecture, delivery.
 
 ## 🛣 Plans
 Plans live only in the monorepo roadmap: `Documentation/🛣Roadmap/roadmap.htm`.
