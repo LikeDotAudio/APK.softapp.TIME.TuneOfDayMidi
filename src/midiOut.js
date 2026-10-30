@@ -4,14 +4,22 @@
  * Web MIDI Output Module
  * ---------------------------------------------------------------------------
  * Mirrors everything the internal Web Audio engine plays out to an external
- * MIDI device, with each instrument group on its own MIDI channel.
+ * MIDI device, each part on the channel set for it in the MIDI panel.
  *
- * Parts and their default channels:
- *   Chords -> 1     Lead -> 2     Arp 1 -> 3     Arp 2 -> 4     Drums -> 10
+ * Parts and their default channels (MIDI_PARTS below is the source of truth):
+ *   47 parts in seven layers. Each layer numbers its parts from 1, and part N
+ *   defaults to channel N: Chords 1-5, Lead 1-4, Arp 1-8, Bass 1-5,
+ *   Bass Arp 1-5, Pad 1-5, and Drum kits 1-5 (kick, snare and hat of kit N
+ *   all on channel N). So channels 1-8 are shared across layers and nothing
+ *   defaults to channel 10. Every part is enabled; the per-part channel is
+ *   changed in the MIDI panel (setPartChannel). Parts sharing a channel also
+ *   share its program: sendAllProgramChanges walks MIDI_PARTS in order, so the
+ *   last part on a channel (enabled or not) sets the program the device keeps.
  *
- * Channel 10 is the General MIDI percussion channel, which is why the drums
- * default there: any GM-compatible device will map the kit correctly with no
- * further setup.
+ * Drums send General MIDI percussion KEY numbers (GM_DRUM_NOTES: 36 / 38 / 42),
+ * which a GM device only plays as drums on channel 10. Route a kit to 10 for
+ * that; a part on channel 10 is never sent a program change
+ * (sendProgramChangeFor), because on 10 a program selects the kit, not a voice.
  *
  * TIMING
  * The audio engine schedules everything against AudioContext.currentTime,
@@ -112,7 +120,7 @@ export const MIDI_PARTS = [
     { key: 'drum5_hat',   label: 'Drum 5 Hat',   defaultChannel: 5,  gmProgram: 0, color: '#ffe4e6' }
 ];
 
-// General MIDI percussion key map (channel 10)
+// General MIDI percussion key map (GM plays these as drums on channel 10)
 export const GM_DRUM_NOTES = {
     kick:  36, // C1  Bass Drum 1
     snare: 38, // D1  Acoustic Snare
@@ -424,7 +432,7 @@ export class MidiOutController {
     }
 
     /**
-     * Play a drum hit on a specific drum kit (1..4), mapped to GM percussion notes.
+     * Play a drum hit on a specific drum kit (1..5), mapped to GM percussion notes.
      */
     playDrum(type, audioTime, accent = 1, kitNum = 1) {
         const note = GM_DRUM_NOTES[type];
