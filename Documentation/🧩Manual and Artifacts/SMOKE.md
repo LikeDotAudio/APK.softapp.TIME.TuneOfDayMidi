@@ -12,4 +12,4 @@ Is `TIME.TuneOfDayMidi` deployed? Written by `.apk.scripts/smoke.py` from the mo
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/TIME/TIME.TuneOfDayMidi`
 
-<!-- smoke:sig 8d8cd85b3a5e since 2026-10-30 12:51 EDT -->
+<!-- smoke:sig 32d694f7aa2a since 2026-10-30 12:51 EDT -->
