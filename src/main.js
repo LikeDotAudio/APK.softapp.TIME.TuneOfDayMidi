@@ -6,24 +6,29 @@
  * Owns the single `state` object every other module reads and thirteen of them
  * write to. There is no store, no framework and no change event: `state` is a
  * plain object handed out by reference, so a module that receives it can edit
- * it in place, and `regenerate()` here is the only thing that recomputes the
- * music from it.
+ * it in place, and two functions here recompute the music from it:
+ * `updateMusicStateFromTime()` turns the seed into every seeded setting, then
+ * calls `updateMusicTheory()`, which writes the derived block.
  *
  * THE SEEDING RULE, and it is the whole point of the app. `state.date`,
  * `state.hour` and `state.minute` are the seed: the same three values always
  * yield the same tune, and moving either clock hand or the calendar must go
- * through the handlers here so that `regenerate()` runs. Nothing else may write
+ * through the handlers here so that `updateMusicStateFromTime()` runs. Nothing else may write
  * those three — a module that sets `state.hour` directly changes the seed
  * without recomputing, and the interface then shows one composition while the
  * engines play another.
  *
  * WHO MAY WRITE WHAT. The settings panels and tabs own their own keys (`arp1*`,
  * `drum*`, `volume*Boost`, `genre`, `chordSize`, …) and may set them freely;
- * they must then call back through `regenerate()` rather than touching the
+ * they must then call back through `updateMusicTheory()` rather than touching the
  * derived block. The derived block — `derivedBpm`, `vibe`, `scaleMode`,
  * `activeKeyIndex`, `keyName`, `chords`, `dynamicArpStyles` — is written HERE
  * and nowhere else: it is the output of `computeChords()` and `getArpStyles()`,
- * and anything that assigns to it is overwritten on the next regenerate.
+ * and anything that assigns to it is overwritten on the next recompute.
+ *
+ * Not everything is seeded: rests in three of the rest modes, the
+ * note picked from a chord and the ±2.5 ms humanize use Math.random() in
+ * playArpeggiator(), so two plays of the same seed differ in detail.
  *
  * The interface is built procedurally by `layout.js`, so there is no markup to
  * read: this file plus that one are the whole surface.
