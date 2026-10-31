@@ -32,3 +32,7 @@ Part of the APK:OS shell (the "Tune Of Day" tile, Utilities · Instruments) and 
 - **Arp 1 / Arp 2 deduplicated** — `settingsArp1.js` and `settingsArp2.js` removed; `tabSettings.js` builds all eight panels from `ARP_CONFIGS` with `SettingsArpGeneric`, which takes Arp 1's legacy `arp-style-select` / `arpStyleIndex` names as options so `main.js`, `style.js` and `saveIt.js` are unchanged. Verified: `npm test`; module graph imports.
 - **Deploy no longer permanently red** — `.github/workflows/deploy.yml` gains a `gate` step: with any FTP secret missing it warns "Deploy skipped" naming them and passes without uploading; with all three it publishes as before. `Documentation/**`, `tests/**` and `package.json` added to `exclude`, so the wiki is not published. Secrets themselves: Needs owner. Verified: YAML parses; not run on GitHub from here.
 - **Inert manifest topic dropped** — `display.json` no longer declares `APK.audio/Gui/Softapps/TIME/TuneOfDay`, which nothing published or subscribed.
+
+### From the SDK/contracts audit (LOOSE-sdk-time-tuneofdaymidi)
+
+- **WS-03 No declared topic the app never publishes** — delivered above (`topic` removed from `display.json`; the OS defaults it).
