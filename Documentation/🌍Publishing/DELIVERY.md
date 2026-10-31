@@ -14,9 +14,9 @@ Plain ES modules and CSS; no build, no dependencies, no tests.
   `tuneofday.like.audio` on every push to `main` (and on `workflow_dispatch`, with a `dry_run`
   input), excluding `.git*`, `.github`, `node_modules`, `run.py` and `README.md`. **It has never
   succeeded:** the repository has no `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` secrets, so all
-  six runs since 2026-09-14 failed with "Input required and not supplied: server". Whether to set
-  the secrets or delete the workflow is the owner's decision; `.apk.scripts/deploy_all.py` reports
-  it red until then.
+  six runs since 2026-09-14 failed with "Input required and not supplied: server". The owner keeps
+  the workflow (2026-10-30): it publishes on the first push after the three secrets are set, and
+  `.apk.scripts/deploy_all.py` reports it red until then.
 - **Local:** `python3 run.py` serves the folder and opens a browser.
 - **Not automated:** any test (there are none), the site going live (blocked on secrets).
 - **Smoke:** [SMOKE.md](../🧩Manual%20and%20Artifacts/SMOKE.md), written by `.apk.scripts/smoke.py`.

@@ -7,9 +7,9 @@ name: Deploy
 # has no FTP_SERVER / FTP_USERNAME / FTP_PASSWORD secrets, so every run since
 # 2026-09-14 has stopped at "Input required and not supplied: server" and
 # tuneofday.like.audio has not been published by it. Setting the three secrets
-# makes it publish on the next push; deleting this file stops the red runs.
-# Which of the two is the owner's call (roadmap loose ends
-# LOOSE-tuneofdaymidi-github-workflows-deploy, LOOSE-ftps-tuneofday-no-secrets).
+# makes it publish on the next push. The owner chose to keep this workflow
+# (2026-10-30, LOOSE-tuneofdaymidi-github-workflows-deploy): it stays red
+# until the secrets exist, then FTPS-deploys tuneofday.like.audio.
 #
 # WHAT IT DOES ONCE THE SECRETS ARE SET:
 # Publishes the site to tuneofday.like.audio over FTPS on every push to main.
