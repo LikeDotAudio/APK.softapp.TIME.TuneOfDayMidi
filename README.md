@@ -50,7 +50,7 @@ python3 run.py      # serves this folder on http://localhost:8000 (next free por
 Any static server works; the page must be served over HTTP for ES modules.
 
 ```bash
-npm test        # node unit tests of the seeded engine (tests/engine.test.js) — no install
+npm test        # node unit tests of the seeded engine and MIDI out (tests/*.test.js) — no install
 npm run smoke   # GET tuneofday.like.audio and one module it loads (network; SITE= to point elsewhere)
 ```
 

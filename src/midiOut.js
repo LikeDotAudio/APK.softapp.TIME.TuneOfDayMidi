@@ -208,18 +208,9 @@ export class MidiOutController {
         this.access.onstatechange = () => this.refreshOutputs();
 
         this.enabled = true;
+        // refreshOutputs() picks the output, sets the status text, sends the
+        // program changes once (only when an output exists) and notifies.
         this.refreshOutputs();
-
-        const outputs = this.getAvailableOutputs();
-        if (outputs.length === 0) {
-            this.statusText = 'MIDI on, but no output device found';
-            this.onStatusChange(this.getStatus());
-            return true;
-        }
-
-        this.updateStatusText();
-        if (this.sendProgramChanges) this.sendAllProgramChanges();
-        this.onStatusChange(this.getStatus());
         return true;
     }
 
