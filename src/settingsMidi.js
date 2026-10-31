@@ -20,7 +20,7 @@ export class SettingsMidi {
         const partRows = MIDI_PARTS.map(p => `
             <div class="midi-part-row" style="border-left: 3px solid ${p.color}; grid-template-columns: 100px 1fr 1fr 1fr;">
                 <label class="midi-part-name">
-                    <input type="checkbox" id="midi-part-${p.key}-enabled" checked>
+                    <input type="checkbox" id="midi-part-${p.key}-enabled"${p.defaultEnabled ? ' checked' : ''}>
                     <span>${p.label}</span>
                 </label>
                 <div class="midi-part-field">
@@ -75,7 +75,8 @@ export class SettingsMidi {
                 </div>
                 <p class="midi-hint">
                     Each instrument can be routed to a specific MIDI output device or broadcast to all.
-                    Drums default to channel 10 (GM percussion).
+                    Each layer has its own channel (Chords 1, Lead 2, Arp 3, Bass 4, Bass Arp 5, Pad 6)
+                    and only its first part is on by default; drums default to channel 10 (GM percussion).
                 </p>
             </div>
         `;

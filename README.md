@@ -24,7 +24,7 @@ A standalone Git repository, mounted as a submodule at `PODS/POD.THIN/Softapps/T
 | `src/arpeggiator.js` | Arpeggio patterns seeded from the date and the minute |
 | `src/sound.js` | Web Audio synth voices |
 | `src/drums.js` | Synthesised kick, snare, hi-hat |
-| `src/midiOut.js` | Web MIDI out. `MIDI_PARTS` lists 47 parts — Chords 1–5, Lead 1–4, Arp 1–8, Bass 1–5, Bass Arp 1–5, Pad 1–5, and kick/snare/hat for Drum kits 1–5 — each with a default channel (melodic part N of a layer on channel N, so 1–8 shared across layers; every drum kit on 10) and GM program; per-part enable, output, channel, velocity; panic |
+| `src/midiOut.js` | Web MIDI out. `MIDI_PARTS` lists 47 parts — Chords 1–5, Lead 1–4, Arp 1–8, Bass 1–5, Bass Arp 1–5, Pad 1–5, and kick/snare/hat for Drum kits 1–5 — each with a default channel (one per layer: Chords 1, Lead 2, Arp 3, Bass 4, Bass Arp 5, Pad 6, only the first part of each melodic layer enabled by default; every drum kit on 10) and GM program; per-part enable, output, channel, velocity; panic |
 | `src/layout.js` | Builds the DOM and the option lists (`LISTS`) |
 | `src/tabMatrix.js`, `src/tabKeyboard.js`, `src/tabSettings.js` | The tabs |
 | `src/settings*.js` | Settings panels: Chords, Drums, Arp 1 / Arp 2 (`settingsArpGeneric.js`), MIDI |
@@ -49,7 +49,7 @@ python3 run.py      # serves this folder on http://localhost:8000 (next free por
 ```
 Any static server works; the page must be served over HTTP for ES modules. There are no tests.
 
-> ⚠️ `.github/workflows/deploy.yml` is a live workflow here: it tries to publish over FTPS to `tuneofday.like.audio` on every push to `main`, and fails, because the repository has no `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` secrets. Set them or delete the workflow — the owner's decision.
+> ⚠️ `.github/workflows/deploy.yml` is a live workflow here: it tries to publish over FTPS to `tuneofday.like.audio` on every push to `main`, and fails, because the repository has no `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` secrets. The workflow is kept on purpose: it publishes on the first push after the secrets are set.
 
 ---
 

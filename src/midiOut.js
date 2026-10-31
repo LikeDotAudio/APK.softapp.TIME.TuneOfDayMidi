@@ -7,14 +7,16 @@
  * MIDI device, each part on the channel set for it in the MIDI panel.
  *
  * Parts and their default channels (MIDI_PARTS below is the source of truth):
- *   47 parts in seven layers. Each layer numbers its parts from 1, and part N
- *   defaults to channel N: Chords 1-5, Lead 1-4, Arp 1-8, Bass 1-5,
- *   Bass Arp 1-5, Pad 1-5; Drum kits 1-5 (kick, snare, hat) all default to
- *   channel 10, the GM percussion channel the MIDI panel says they use. The
- *   melodic channels 1-8 are shared across layers. Every part is enabled; the per-part channel is
- *   changed in the MIDI panel (setPartChannel). Parts sharing a channel also
- *   share its program: sendAllProgramChanges walks MIDI_PARTS in order, so the
- *   last part on a channel (enabled or not) sets the program the device keeps.
+ *   47 parts in seven layers, one MIDI channel per layer: Chords 1-5 on 1,
+ *   Lead 1-4 on 2, Arp 1-8 on 3, Bass 1-5 on 4, Bass Arp 1-5 on 5, Pad 1-5 on
+ *   6; Drum kits 1-5 (kick, snare, hat) all on 10, the GM percussion channel.
+ *   Within a melodic layer only the first part is enabled by default
+ *   (defaultEnabled), so each channel carries one voice and one program until
+ *   the user enables more in the MIDI panel (setPartEnabled); every drum part
+ *   is enabled. Program changes are sent only for enabled parts, and enabling
+ *   a part sends its program, so a channel keeps the voice of the part that
+ *   plays on it. The per-part channel is changed in the MIDI panel
+ *   (setPartChannel).
  *
  * Drums send General MIDI percussion KEY numbers (GM_DRUM_NOTES: 36 / 38 / 42),
  * which a GM device only plays as drums on channel 10 -- hence their default
@@ -54,71 +56,71 @@
  */
 
 export const MIDI_PARTS = [
-    // 5 Chord Layers (Part 1..5 -> Channel 1..5)
-    { key: 'chords',  label: 'Chords 1', defaultChannel: 1,  gmProgram: 16, color: '#10b981' },
-    { key: 'chords2', label: 'Chords 2', defaultChannel: 2,  gmProgram: 17, color: '#059669' },
-    { key: 'chords3', label: 'Chords 3', defaultChannel: 3,  gmProgram: 18, color: '#047857' },
-    { key: 'chords4', label: 'Chords 4', defaultChannel: 4,  gmProgram: 19, color: '#065f46' },
-    { key: 'chords5', label: 'Chords 5', defaultChannel: 5,  gmProgram: 20, color: '#022c22' },
+    // 5 Chord Layers -> Channel 1 (Chords 1 enabled by default)
+    { key: 'chords',  label: 'Chords 1', defaultChannel: 1, defaultEnabled: true,  gmProgram: 16, color: '#10b981' },
+    { key: 'chords2', label: 'Chords 2', defaultChannel: 1, defaultEnabled: false,  gmProgram: 17, color: '#059669' },
+    { key: 'chords3', label: 'Chords 3', defaultChannel: 1, defaultEnabled: false,  gmProgram: 18, color: '#047857' },
+    { key: 'chords4', label: 'Chords 4', defaultChannel: 1, defaultEnabled: false,  gmProgram: 19, color: '#065f46' },
+    { key: 'chords5', label: 'Chords 5', defaultChannel: 1, defaultEnabled: false,  gmProgram: 20, color: '#022c22' },
 
-    // Dedicated Lead Voices (Part 1..4 -> Channel 1..4)
-    { key: 'lead1',   label: 'Lead 1 (High Lead)', defaultChannel: 1, gmProgram: 81, color: '#eab308' },
-    { key: 'lead2',   label: 'Lead 2 (Mid Lead)',  defaultChannel: 2, gmProgram: 82, color: '#ca8a04' },
-    { key: 'lead3',   label: 'Lead 3 (Low Lead)',  defaultChannel: 3, gmProgram: 83, color: '#a16207' },
-    { key: 'lead4',   label: 'Lead 4 (Hit Lead)',  defaultChannel: 4, gmProgram: 88, color: '#854d0e' },
+    // Dedicated Lead Voices -> Channel 2 (Lead 1 enabled by default)
+    { key: 'lead1',   label: 'Lead 1 (High Lead)', defaultChannel: 2, defaultEnabled: true, gmProgram: 81, color: '#eab308' },
+    { key: 'lead2',   label: 'Lead 2 (Mid Lead)',  defaultChannel: 2, defaultEnabled: false, gmProgram: 82, color: '#ca8a04' },
+    { key: 'lead3',   label: 'Lead 3 (Low Lead)',  defaultChannel: 2, defaultEnabled: false, gmProgram: 83, color: '#a16207' },
+    { key: 'lead4',   label: 'Lead 4 (Hit Lead)',  defaultChannel: 2, defaultEnabled: false, gmProgram: 88, color: '#854d0e' },
 
-    // 8 Melodic Arps (Part 1..8 -> Channel 1..8)
-    { key: 'arp1',   label: 'Arp 1',  defaultChannel: 1,  gmProgram: 4,  color: '#6366f1' },
-    { key: 'arp2',   label: 'Arp 2',  defaultChannel: 2,  gmProgram: 80, color: '#f97316' },
-    { key: 'arp3',   label: 'Arp 3',  defaultChannel: 3,  gmProgram: 5,  color: '#a855f7' },
-    { key: 'arp4',   label: 'Arp 4',  defaultChannel: 4,  gmProgram: 6,  color: '#ec4899' },
-    { key: 'arp5',   label: 'Arp 5',  defaultChannel: 5,  gmProgram: 11, color: '#06b6d4' },
-    { key: 'arp6',   label: 'Arp 6',  defaultChannel: 6,  gmProgram: 12, color: '#84cc16' },
-    { key: 'arp7',   label: 'Arp 7',  defaultChannel: 7,  gmProgram: 13, color: '#e11d48' },
-    { key: 'arp8',   label: 'Arp 8',  defaultChannel: 8,  gmProgram: 14, color: '#3b82f6' },
+    // 8 Melodic Arps -> Channel 3 (Arp 1 enabled by default)
+    { key: 'arp1',   label: 'Arp 1',  defaultChannel: 3, defaultEnabled: true,  gmProgram: 4,  color: '#6366f1' },
+    { key: 'arp2',   label: 'Arp 2',  defaultChannel: 3, defaultEnabled: false,  gmProgram: 80, color: '#f97316' },
+    { key: 'arp3',   label: 'Arp 3',  defaultChannel: 3, defaultEnabled: false,  gmProgram: 5,  color: '#a855f7' },
+    { key: 'arp4',   label: 'Arp 4',  defaultChannel: 3, defaultEnabled: false,  gmProgram: 6,  color: '#ec4899' },
+    { key: 'arp5',   label: 'Arp 5',  defaultChannel: 3, defaultEnabled: false,  gmProgram: 11, color: '#06b6d4' },
+    { key: 'arp6',   label: 'Arp 6',  defaultChannel: 3, defaultEnabled: false,  gmProgram: 12, color: '#84cc16' },
+    { key: 'arp7',   label: 'Arp 7',  defaultChannel: 3, defaultEnabled: false,  gmProgram: 13, color: '#e11d48' },
+    { key: 'arp8',   label: 'Arp 8',  defaultChannel: 3, defaultEnabled: false,  gmProgram: 14, color: '#3b82f6' },
 
-    // 5 Bass Foundation Tracks (Part 1..5 -> Channel 1..5)
-    { key: 'bass1',     label: 'Bass 1 (Root)',    defaultChannel: 1,  gmProgram: 33, color: '#f59e0b' },
-    { key: 'bass2',     label: 'Bass 2 (Octave)',  defaultChannel: 2,  gmProgram: 34, color: '#d97706' },
-    { key: 'bass3',     label: 'Bass 3 (Sub)',     defaultChannel: 3,  gmProgram: 38, color: '#b45309' },
-    { key: 'bass4',     label: 'Bass 4 (Drive)',   defaultChannel: 4,  gmProgram: 39, color: '#92400e' },
-    { key: 'bass5',     label: 'Bass 5 (Pulse)',   defaultChannel: 5,  gmProgram: 40, color: '#78350f' },
+    // 5 Bass Foundation Tracks -> Channel 4 (Bass 1 enabled by default)
+    { key: 'bass1',     label: 'Bass 1 (Root)',    defaultChannel: 4, defaultEnabled: true,  gmProgram: 33, color: '#f59e0b' },
+    { key: 'bass2',     label: 'Bass 2 (Octave)',  defaultChannel: 4, defaultEnabled: false,  gmProgram: 34, color: '#d97706' },
+    { key: 'bass3',     label: 'Bass 3 (Sub)',     defaultChannel: 4, defaultEnabled: false,  gmProgram: 38, color: '#b45309' },
+    { key: 'bass4',     label: 'Bass 4 (Drive)',   defaultChannel: 4, defaultEnabled: false,  gmProgram: 39, color: '#92400e' },
+    { key: 'bass5',     label: 'Bass 5 (Pulse)',   defaultChannel: 4, defaultEnabled: false,  gmProgram: 40, color: '#78350f' },
 
-    // 5 Bass Arpeggiator Tracks (Part 1..5 -> Channel 1..5)
-    { key: 'bass_arp1', label: 'Bass Arp 1', defaultChannel: 1,  gmProgram: 38, color: '#8b5cf6' },
-    { key: 'bass_arp2', label: 'Bass Arp 2', defaultChannel: 2,  gmProgram: 39, color: '#7c3aed' },
-    { key: 'bass_arp3', label: 'Bass Arp 3', defaultChannel: 3,  gmProgram: 35, color: '#6d28d9' },
-    { key: 'bass_arp4', label: 'Bass Arp 4', defaultChannel: 4,  gmProgram: 36, color: '#5b21b6' },
-    { key: 'bass_arp5', label: 'Bass Arp 5', defaultChannel: 5,  gmProgram: 37, color: '#4c1d95' },
+    // 5 Bass Arpeggiator Tracks -> Channel 5 (Bass Arp 1 enabled by default)
+    { key: 'bass_arp1', label: 'Bass Arp 1', defaultChannel: 5, defaultEnabled: true,  gmProgram: 38, color: '#8b5cf6' },
+    { key: 'bass_arp2', label: 'Bass Arp 2', defaultChannel: 5, defaultEnabled: false,  gmProgram: 39, color: '#7c3aed' },
+    { key: 'bass_arp3', label: 'Bass Arp 3', defaultChannel: 5, defaultEnabled: false,  gmProgram: 35, color: '#6d28d9' },
+    { key: 'bass_arp4', label: 'Bass Arp 4', defaultChannel: 5, defaultEnabled: false,  gmProgram: 36, color: '#5b21b6' },
+    { key: 'bass_arp5', label: 'Bass Arp 5', defaultChannel: 5, defaultEnabled: false,  gmProgram: 37, color: '#4c1d95' },
 
-    // 5 Ambient Pads (Part 1..5 -> Channel 1..5)
-    { key: 'pad1',      label: 'Pad 1 (Warm)',    defaultChannel: 1,  gmProgram: 89, color: '#14b8a6' },
-    { key: 'pad2',      label: 'Pad 2 (Sweep)',   defaultChannel: 2,  gmProgram: 90, color: '#0d9488' },
-    { key: 'pad3',      label: 'Pad 3 (Choir)',   defaultChannel: 3,  gmProgram: 91, color: '#0f766e' },
-    { key: 'pad4',      label: 'Pad 4 (Poly)',    defaultChannel: 4,  gmProgram: 92, color: '#115e59' },
-    { key: 'pad5',      label: 'Pad 5 (Halo)',    defaultChannel: 5,  gmProgram: 95, color: '#134e4a' },
+    // 5 Ambient Pads -> Channel 6 (Pad 1 enabled by default)
+    { key: 'pad1',      label: 'Pad 1 (Warm)',    defaultChannel: 6, defaultEnabled: true,  gmProgram: 89, color: '#14b8a6' },
+    { key: 'pad2',      label: 'Pad 2 (Sweep)',   defaultChannel: 6, defaultEnabled: false,  gmProgram: 90, color: '#0d9488' },
+    { key: 'pad3',      label: 'Pad 3 (Choir)',   defaultChannel: 6, defaultEnabled: false,  gmProgram: 91, color: '#0f766e' },
+    { key: 'pad4',      label: 'Pad 4 (Poly)',    defaultChannel: 6, defaultEnabled: false,  gmProgram: 92, color: '#115e59' },
+    { key: 'pad5',      label: 'Pad 5 (Halo)',    defaultChannel: 6, defaultEnabled: false,  gmProgram: 95, color: '#134e4a' },
 
     // 5 Drum Kits, all on channel 10: they send GM percussion KEYS
     // (GM_DRUM_NOTES), which a GM device plays as drums only there.
-    { key: 'drum1_kick',  label: 'Drum 1 Kick',  defaultChannel: 10, gmProgram: 0, color: '#f43f5e' },
-    { key: 'drum1_snare', label: 'Drum 1 Snare', defaultChannel: 10, gmProgram: 0, color: '#f43f5e' },
-    { key: 'drum1_hat',   label: 'Drum 1 Hat',   defaultChannel: 10, gmProgram: 0, color: '#f43f5e' },
+    { key: 'drum1_kick',  label: 'Drum 1 Kick',  defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#f43f5e' },
+    { key: 'drum1_snare', label: 'Drum 1 Snare', defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#f43f5e' },
+    { key: 'drum1_hat',   label: 'Drum 1 Hat',   defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#f43f5e' },
 
-    { key: 'drum2_kick',  label: 'Drum 2 Kick',  defaultChannel: 10, gmProgram: 0, color: '#fb7185' },
-    { key: 'drum2_snare', label: 'Drum 2 Snare', defaultChannel: 10, gmProgram: 0, color: '#fb7185' },
-    { key: 'drum2_hat',   label: 'Drum 2 Hat',   defaultChannel: 10, gmProgram: 0, color: '#fb7185' },
+    { key: 'drum2_kick',  label: 'Drum 2 Kick',  defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fb7185' },
+    { key: 'drum2_snare', label: 'Drum 2 Snare', defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fb7185' },
+    { key: 'drum2_hat',   label: 'Drum 2 Hat',   defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fb7185' },
 
-    { key: 'drum3_kick',  label: 'Drum 3 Kick',  defaultChannel: 10, gmProgram: 0, color: '#fda4af' },
-    { key: 'drum3_snare', label: 'Drum 3 Snare', defaultChannel: 10, gmProgram: 0, color: '#fda4af' },
-    { key: 'drum3_hat',   label: 'Drum 3 Hat',   defaultChannel: 10, gmProgram: 0, color: '#fda4af' },
+    { key: 'drum3_kick',  label: 'Drum 3 Kick',  defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fda4af' },
+    { key: 'drum3_snare', label: 'Drum 3 Snare', defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fda4af' },
+    { key: 'drum3_hat',   label: 'Drum 3 Hat',   defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fda4af' },
 
-    { key: 'drum4_kick',  label: 'Drum 4 Kick',  defaultChannel: 10, gmProgram: 0, color: '#fecdd3' },
-    { key: 'drum4_snare', label: 'Drum 4 Snare', defaultChannel: 10, gmProgram: 0, color: '#fecdd3' },
-    { key: 'drum4_hat',   label: 'Drum 4 Hat',   defaultChannel: 10, gmProgram: 0, color: '#fecdd3' },
+    { key: 'drum4_kick',  label: 'Drum 4 Kick',  defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fecdd3' },
+    { key: 'drum4_snare', label: 'Drum 4 Snare', defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fecdd3' },
+    { key: 'drum4_hat',   label: 'Drum 4 Hat',   defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#fecdd3' },
 
-    { key: 'drum5_kick',  label: 'Drum 5 Kick',  defaultChannel: 10, gmProgram: 0, color: '#ffe4e6' },
-    { key: 'drum5_snare', label: 'Drum 5 Snare', defaultChannel: 10, gmProgram: 0, color: '#ffe4e6' },
-    { key: 'drum5_hat',   label: 'Drum 5 Hat',   defaultChannel: 10, gmProgram: 0, color: '#ffe4e6' }
+    { key: 'drum5_kick',  label: 'Drum 5 Kick',  defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#ffe4e6' },
+    { key: 'drum5_snare', label: 'Drum 5 Snare', defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#ffe4e6' },
+    { key: 'drum5_hat',   label: 'Drum 5 Hat',   defaultChannel: 10, defaultEnabled: true, gmProgram: 0, color: '#ffe4e6' }
 ];
 
 // General MIDI percussion key map (GM plays these as drums on channel 10)
@@ -160,7 +162,7 @@ export class MidiOutController {
         MIDI_PARTS.forEach(p => {
             this.parts[p.key] = {
                 channel: p.defaultChannel,
-                enabled: true,
+                enabled: p.defaultEnabled,
                 velocity: 100,
                 outputId: 'default' // 'default' (uses global device selection), 'all', or specific output device ID
             };
@@ -315,6 +317,9 @@ export class MidiOutController {
         if (!part) return;
         if (!isEnabled) this.panicChannel(part.channel);
         part.enabled = !!isEnabled;
+        // A part switched on takes its channel's program, so the device plays
+        // the voice of the part now sounding rather than the last one walked.
+        if (part.enabled && this.sendProgramChanges) this.sendProgramChangeFor(partKey);
         this.onStatusChange(this.getStatus());
     }
 
@@ -446,7 +451,7 @@ export class MidiOutController {
         if (!this.isLive()) return;
         const part = this.parts[partKey];
         const meta = MIDI_PARTS.find(p => p.key === partKey);
-        if (!part || !meta) return;
+        if (!part || !meta || !part.enabled) return;
         // Channel 10 is percussion; a program change there selects a kit, which
         // we leave alone so the user's own kit choice survives.
         if (part.channel === 10) return;

@@ -34,9 +34,9 @@ monorepo's `Documentation/🏛Philosophy/` (*Soft Apps*); this page names what t
   for rests in three rest modes, for the note picked from a chord and for a ±2.5 ms humanize
   (`src/main.js:525`, `:546`, `:551`, `:567`, `:575`). The settings are deterministic; the notes
   heard are not.
-- **Melodic layers collide on MIDI channels by default.** Part N of every melodic layer defaults
-  to channel N (`MIDI_PARTS`, `src/midiOut.js`), so channel 1 carries six parts and their program
-  changes overwrite each other. Drums are not in it: every kit defaults to channel 10, where
-  their GM percussion keys play as drums (since 2026-10-30; they used to share 1–5).
-- **Its deploy workflow is red.** `.github/workflows/deploy.yml` runs on every push and fails for
-  want of FTP secrets (see [DELIVERY.md](../🌍Publishing/DELIVERY.md)).
+- **Enabling more parts of a layer stacks them on one channel.** Each melodic layer has its own
+  channel and only its first part is on by default (`MIDI_PARTS`, `src/midiOut.js`, since
+  2026-10-30); a second part enabled in the same layer plays on the same channel and its program
+  change replaces the first one's voice until it is moved to a free channel.
+- **Its deploy workflow is red.** `.github/workflows/deploy.yml` runs on every push and fails until
+  the FTP secrets exist; it is kept on purpose (see [DELIVERY.md](../🌍Publishing/DELIVERY.md)).

@@ -743,10 +743,10 @@ function processPlaybackEngine() {
         const midNote = sortedNotes[Math.floor(sortedNotes.length / 2)] || topNote - 12;
         const lowNote = sortedNotes[0] - 12;
 
-        midiOut.playNote('lead1', topNote,      now, stepDuration, 1.0);  // Lead 1 (High Lead) - Channel 1
-        midiOut.playNote('lead2', midNote,      now, stepDuration, 0.9);  // Lead 2 (Mid Lead)  - Channel 2
-        midiOut.playNote('lead3', lowNote,      now, stepDuration, 0.95); // Lead 3 (Low Lead)  - Channel 3
-        midiOut.playNote('lead4', topNote + 12, now, 0.08,        1.0);  // Lead 4 (Hit Lead)  - Channel 4 (Stab/Hit)
+        midiOut.playNote('lead1', topNote,      now, stepDuration, 1.0);  // Lead 1 (High Lead)
+        midiOut.playNote('lead2', midNote,      now, stepDuration, 0.9);  // Lead 2 (Mid Lead)
+        midiOut.playNote('lead3', lowNote,      now, stepDuration, 0.95); // Lead 3 (Low Lead)
+        midiOut.playNote('lead4', topNote + 12, now, 0.08,        1.0);  // Lead 4 (Hit Lead, stab)
     }
 
     // Arpeggiators Output (Separate Arp 1 to Arp 8 Engines)
