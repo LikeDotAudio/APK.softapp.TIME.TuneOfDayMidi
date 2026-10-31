@@ -38,5 +38,6 @@ monorepo's `Documentation/🏛Philosophy/` (*Soft Apps*); this page names what t
   channel and only its first part is on by default (`MIDI_PARTS`, `src/midiOut.js`, since
   2026-10-30); a second part enabled in the same layer plays on the same channel and its program
   change replaces the first one's voice until it is moved to a free channel.
-- **Its deploy workflow is red.** `.github/workflows/deploy.yml` runs on every push and fails until
-  the FTP secrets exist; it is kept on purpose (see [DELIVERY.md](../🌍Publishing/DELIVERY.md)).
+- **Its site has never been published.** `.github/workflows/deploy.yml` is kept on purpose; until
+  the FTP secrets exist it skips with a warning rather than failing (see
+  [DELIVERY.md](../🌍Publishing/DELIVERY.md)).

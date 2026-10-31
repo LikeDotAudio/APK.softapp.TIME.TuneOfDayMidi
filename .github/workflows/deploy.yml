@@ -1,15 +1,16 @@
 name: Deploy
 
-# THIS WORKFLOW IS LIVE, AND FAILS UNTIL ITS SECRETS EXIST.
+# THIS WORKFLOW IS LIVE, AND SKIPS CLEANLY UNTIL ITS SECRETS EXIST.
 #
 # In this standalone repository the file sits at the root's .github/workflows/,
 # so GitHub runs it on every push to main and on workflow_dispatch. The repo
-# has no FTP_SERVER / FTP_USERNAME / FTP_PASSWORD secrets, so every run since
-# 2026-09-14 has stopped at "Input required and not supplied: server" and
-# tuneofday.like.audio has not been published by it. Setting the three secrets
-# makes it publish on the next push. The owner chose to keep this workflow
-# (2026-10-30, LOOSE-tuneofdaymidi-github-workflows-deploy): it stays red
-# until the secrets exist, then FTPS-deploys tuneofday.like.audio.
+# has no FTP_SERVER / FTP_USERNAME / FTP_PASSWORD secrets yet; every run from
+# 2026-09-14 to 2026-10-30 stopped at "Input required and not supplied:
+# server", a red CI signal nobody could act on. The owner chose to keep this
+# workflow (2026-10-30, LOOSE-tuneofdaymidi-github-workflows-deploy). Since the
+# 2026-10-30 audit the `gate` step checks the three secrets first: when any is
+# missing the run passes with a warning annotation naming them and uploads
+# nothing; setting them makes the next push publish tuneofday.like.audio.
 #
 # WHAT IT DOES ONCE THE SECRETS ARE SET:
 # Publishes the site to tuneofday.like.audio over FTPS on every push to main.
@@ -43,10 +44,32 @@ jobs:
     name: Publish over FTPS
     runs-on: ubuntu-latest
     steps:
+      # Secrets cannot be read in an `if:`, so they are tested here as env and
+      # the answer is a step output. Missing ⇒ a warning, a green run, no upload.
+      - name: Are the FTP secrets set?
+        id: gate
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$FTP_SERVER" ]   || missing="$missing FTP_SERVER"
+          [ -n "$FTP_USERNAME" ] || missing="$missing FTP_USERNAME"
+          [ -n "$FTP_PASSWORD" ] || missing="$missing FTP_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::warning title=Deploy skipped::repository secrets not set:$missing — nothing was published"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Check out the site
+        if: steps.gate.outputs.ready == 'true'
         uses: actions/checkout@v4
 
       - name: Upload over FTPS
+        if: steps.gate.outputs.ready == 'true'
         # Pinned to the commit behind v4.4.0 rather than a mutable tag, because
         # this step is handed the FTP credentials.
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
@@ -84,3 +107,6 @@ jobs:
             **/node_modules/**
             run.py
             README.md
+            package.json
+            Documentation/**
+            tests/**

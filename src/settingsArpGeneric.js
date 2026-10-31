@@ -2,12 +2,19 @@
 // MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
 import { LISTS } from './layout.js';
 
+/* One settings panel for every arpeggiator, 1 to 8. Arp 1 and Arp 2 used to be
+   two hand-copied classes (settingsArp1.js / settingsArp2.js) that differed only
+   in ids and colour. Arp 1 predates the numbered scheme: its style select is
+   `arp-style-select` and its state key `arpStyleIndex` (main.js, style.js and
+   saveIt.js read those), so those two names are options rather than renamed. */
 export class SettingsArpGeneric {
-    constructor(container, arpNum, color, instrumentLabel) {
+    constructor(container, arpNum, color, instrumentLabel, options = {}) {
         this.container = container;
         this.arpNum = arpNum;
         this.color = color;
         this.instrumentLabel = instrumentLabel;
+        this.styleSelectId = options.styleSelectId || `arp-style-${arpNum}-select`;
+        this.styleStateKey = options.styleStateKey || `arpStyle${arpNum}Index`;
         this.render();
     }
 
@@ -22,7 +29,7 @@ export class SettingsArpGeneric {
                 </div>
                 <div class="selector-container" style="width: 100%;">
                     <span>Arpeggiator ${num} Style (Time):</span>
-                    <select id="arp-style-${num}-select"></select>
+                    <select id="${this.styleSelectId}"></select>
                 </div>
             </div>
 
@@ -98,7 +105,7 @@ export class SettingsArpGeneric {
         };
 
         syncValue(`arp${num}-voicing-select`, state[`arp${num}Voicing`]);
-        syncValue(`arp-style-${num}-select`, state[`arpStyle${num}Index`]);
+        syncValue(this.styleSelectId, state[this.styleStateKey]);
         syncValue(`arp${num}-mode-select`, state[`arp${num}Mode`]);
         syncValue(`arp${num}-pattern-select`, state[`arp${num}Pattern`]);
         syncValue(`arp${num}-rest-select`, state[`arp${num}Rest`]);

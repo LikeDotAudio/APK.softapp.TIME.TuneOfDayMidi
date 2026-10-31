@@ -1,0 +1,10 @@
+{
+  "name": "tuneofday",
+  "private": true,
+  "type": "module",
+  "description": "No build, no dependencies. npm test = node unit tests of the seeded engine; npm run smoke checks the live site answers.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "smoke": "node tests/web-smoke.mjs"
+  }
+}

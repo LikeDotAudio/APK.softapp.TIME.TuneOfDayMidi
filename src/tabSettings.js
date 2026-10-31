@@ -1,8 +1,6 @@
 // Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
 // MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
 import { SettingsChords } from './settingsChords.js';
-import { SettingsArp1 } from './settingsArp1.js';
-import { SettingsArp2 } from './settingsArp2.js';
 import { SettingsArpGeneric } from './settingsArpGeneric.js';
 import { SettingsDrums } from './settingsDrums.js';
 import { SettingsMidi } from './settingsMidi.js';
@@ -78,17 +76,17 @@ export class TabSettings {
         this.chordsPanel = new SettingsChords(document.getElementById('subtab-chords-pane'));
         
         this.arpPanels = {};
-        this.arpPanels[1] = new SettingsArp1(document.getElementById('subtab-arp1-pane'));
-        this.arpPanels[2] = new SettingsArp2(document.getElementById('subtab-arp2-pane'));
-        for (let i = 3; i <= 8; i++) {
-            const conf = ARP_CONFIGS.find(c => c.num === i);
-            this.arpPanels[i] = new SettingsArpGeneric(
-                document.getElementById(`subtab-arp${i}-pane`),
-                i,
+        /* Arp 1 keeps its pre-numbering style select / state key. */
+        const LEGACY = { 1: { styleSelectId: 'arp-style-select', styleStateKey: 'arpStyleIndex' } };
+        ARP_CONFIGS.forEach(conf => {
+            this.arpPanels[conf.num] = new SettingsArpGeneric(
+                document.getElementById(`subtab-arp${conf.num}-pane`),
+                conf.num,
                 conf.color,
-                conf.label
+                conf.label,
+                LEGACY[conf.num]
             );
-        }
+        });
 
         this.drumsPanel = new SettingsDrums(document.getElementById('subtab-drums-pane'));
         if (this.midiOut) {

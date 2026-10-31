@@ -1,6 +1,7 @@
 # TIME.TuneOfDayMidi delivery
 
-Plain ES modules and CSS; no build, no dependencies, no tests.
+Plain ES modules and CSS; no build, no dependencies. `npm test` runs node unit tests of the seeded
+engine; `npm run smoke` GETs the public site.
 
 - **Repository:** https://github.com/LikeDotAudio/APK.softapp.TIME.TuneOfDayMidi, a submodule of
   APK.audio at `PODS/POD.THIN/Softapps/TIME/TIME.TuneOfDayMidi`.
@@ -12,11 +13,22 @@ Plain ES modules and CSS; no build, no dependencies, no tests.
   (`PODS/POD.manager/MANAGER.Docktor/K8/up-stack.sh`), commit here, bump the pointer in APK.audio.
 - **Public site:** `.github/workflows/deploy.yml` uploads the repository over FTPS to
   `tuneofday.like.audio` on every push to `main` (and on `workflow_dispatch`, with a `dry_run`
-  input), excluding `.git*`, `.github`, `node_modules`, `run.py` and `README.md`. **It has never
-  succeeded:** the repository has no `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` secrets, so all
-  six runs since 2026-09-14 failed with "Input required and not supplied: server". The owner keeps
-  the workflow (2026-10-30): it publishes on the first push after the three secrets are set, and
-  `.apk.scripts/deploy_all.py` reports it red until then.
+  input), excluding `.git*`, `.github`, `node_modules`, `run.py`, `README.md`, `package.json`,
+  `Documentation/` and `tests/`. **It has never published:** the repository has no `FTP_SERVER` /
+  `FTP_USERNAME` / `FTP_PASSWORD` secrets (six runs 2026-09-14 → 2026-10-30 failed on them). The
+  owner keeps the workflow (2026-10-30); since the audit its `gate` step finds the secrets missing,
+  emits a "Deploy skipped" warning naming them and the run passes without uploading. It publishes
+  on the first push after the three secrets are set.
 - **Local:** `python3 run.py` serves the folder and opens a browser.
-- **Not automated:** any test (there are none), the site going live (blocked on secrets).
+- **Not automated:** CI tests (`npm test` is local, by design), the site going live (blocked on
+  secrets — Needs owner).
 - **Smoke:** [SMOKE.md](../🧩Manual%20and%20Artifacts/SMOKE.md), written by `.apk.scripts/smoke.py`.
+
+## Delivered from the 2026-10-30 audit
+
+Part of the APK:OS shell (the "Tune Of Day" tile, Utilities · Instruments) and published standalone to tuneofday.like.audio.
+
+- **Engine unit tests + web smoke** — `tests/engine.test.js` (8 node tests, no build): same date+time ⇒ same chords; a different minute changes them; vibe/tempo by hour; key = (hour+minute) mod 12 with picked key/offset; every genre × flavour gives 4/8/16-chord loops of valid MIDI notes; inversions; `cleanDissonance` leaves no semitone; arp styles deterministic and minute-shifted. `npm test` passes. `tests/web-smoke.mjs` (`npm run smoke`) GETs the page and `src/chords.js` from tuneofday.like.audio — added, not run here (no external requests from this session); the site has never been published (secrets), so it is expected to fail until the owner sets them.
+- **Arp 1 / Arp 2 deduplicated** — `settingsArp1.js` and `settingsArp2.js` removed; `tabSettings.js` builds all eight panels from `ARP_CONFIGS` with `SettingsArpGeneric`, which takes Arp 1's legacy `arp-style-select` / `arpStyleIndex` names as options so `main.js`, `style.js` and `saveIt.js` are unchanged. Verified: `npm test`; module graph imports.
+- **Deploy no longer permanently red** — `.github/workflows/deploy.yml` gains a `gate` step: with any FTP secret missing it warns "Deploy skipped" naming them and passes without uploading; with all three it publishes as before. `Documentation/**`, `tests/**` and `package.json` added to `exclude`, so the wiki is not published. Secrets themselves: Needs owner. Verified: YAML parses; not run on GitHub from here.
+- **Inert manifest topic dropped** — `display.json` no longer declares `APK.audio/Gui/Softapps/TIME/TuneOfDay`, which nothing published or subscribed.

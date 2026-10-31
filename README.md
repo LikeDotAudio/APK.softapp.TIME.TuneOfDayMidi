@@ -27,7 +27,7 @@ A standalone Git repository, mounted as a submodule at `PODS/POD.THIN/Softapps/T
 | `src/midiOut.js` | Web MIDI out. `MIDI_PARTS` lists 47 parts — Chords 1–5, Lead 1–4, Arp 1–8, Bass 1–5, Bass Arp 1–5, Pad 1–5, and kick/snare/hat for Drum kits 1–5 — each with a default channel (one per layer: Chords 1, Lead 2, Arp 3, Bass 4, Bass Arp 5, Pad 6, only the first part of each melodic layer enabled by default; every drum kit on 10) and GM program; per-part enable, output, channel, velocity; panic |
 | `src/layout.js` | Builds the DOM and the option lists (`LISTS`) |
 | `src/tabMatrix.js`, `src/tabKeyboard.js`, `src/tabSettings.js` | The tabs |
-| `src/settings*.js` | Settings panels: Chords, Drums, Arp 1 / Arp 2 (`settingsArpGeneric.js`), MIDI |
+| `src/settings*.js` | Settings panels: Chords, Drums, every Arp 1–8 (`settingsArpGeneric.js`, one class; Arp 1 keeps its legacy `arp-style-select` / `arpStyleIndex` names), MIDI |
 | `src/saveIt.js` | "Save & Recreate Vibe" — a copyable text summary of the current settings |
 | `src/style.js`, `src/style.css` | Styling |
 | `run.py` | Local static server |
@@ -41,15 +41,20 @@ A standalone Git repository, mounted as a submodule at `PODS/POD.THIN/Softapps/T
 ---
 
 ## 🚀 Usage & Integration
-* **Web Portal Entry**: `index.htm` — the OS shell tile "Tune Of Day" (`display.json`, topic `APK.audio/Gui/Softapps/TIME/TuneOfDay`)
+* **Web Portal Entry**: `index.htm` — the OS shell tile "Tune Of Day" (`display.json`; no bus topic — the app neither publishes nor subscribes)
 * **Remote Repository**: https://github.com/LikeDotAudio/APK.softapp.TIME.TuneOfDayMidi.git
 
 ```bash
 python3 run.py      # serves this folder on http://localhost:8000 (next free port up to 8099) and opens a browser
 ```
-Any static server works; the page must be served over HTTP for ES modules. There are no tests.
+Any static server works; the page must be served over HTTP for ES modules.
 
-> ⚠️ `.github/workflows/deploy.yml` is a live workflow here: it tries to publish over FTPS to `tuneofday.like.audio` on every push to `main`, and fails, because the repository has no `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` secrets. The workflow is kept on purpose: it publishes on the first push after the secrets are set.
+```bash
+npm test        # node unit tests of the seeded engine (tests/engine.test.js) — no install
+npm run smoke   # GET tuneofday.like.audio and one module it loads (network; SITE= to point elsewhere)
+```
+
+> ⚠️ `.github/workflows/deploy.yml` is a live workflow here: on every push to `main` it publishes over FTPS to `tuneofday.like.audio` — once the `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` secrets exist. Until then its first step sees them missing, raises a "Deploy skipped" warning naming them and passes without uploading. `Documentation/`, `tests/`, `package.json`, `run.py` and `README.md` are never uploaded.
 
 ---
 
