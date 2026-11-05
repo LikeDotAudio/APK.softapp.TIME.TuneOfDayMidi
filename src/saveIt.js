@@ -72,6 +72,11 @@ export class SaveItController {
                     }, 2000);
                 }).catch(err => {
                     console.error('Failed to copy text: ', err);
+                    window.APKSoftapp?.showProblem('permission_denied', {
+                        subject: 'Copy to clipboard',
+                        detail: String(err && err.message || err),
+                        fix: ['The text is selected — press Ctrl+C (Cmd+C) to copy it yourself.']
+                    });
                 });
             });
         }

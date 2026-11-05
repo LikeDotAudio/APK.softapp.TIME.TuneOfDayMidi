@@ -82,6 +82,25 @@ export class SettingsMidi {
         `;
     }
 
+    /* enable() said no: the status line has the reason; this adds what to do. */
+    sayWhyNoMidi() {
+        const S = typeof window !== 'undefined' ? window.APKSoftapp : null;
+        if (!S) return;
+        const why = String(this.midiOut.statusText || '');
+        const denied = /denied/i.test(why);
+        const insecure = /https or localhost/i.test(why);
+        S.showProblem(denied ? 'permission_denied' : 'unsupported_browser', {
+            subject: 'MIDI output',
+            detail: why,
+            fix: denied
+                ? ['Allow MIDI for this site (the lock / site-settings icon by the address bar), then press Enable MIDI again.']
+                : insecure
+                    ? ['Open the page over https (tuneofday.like.audio) or from localhost (python3 run.py) — Web MIDI is off on plain http.']
+                    : ['Web MIDI needs Chrome, Edge or Opera (Firefox only with a site permission add-on). The built-in sound still plays.'],
+            onRetry: () => this.container.querySelector('#midi-enable-btn').click()
+        });
+    }
+
     bindEvents() {
         const enableBtn = this.container.querySelector('#midi-enable-btn');
         enableBtn.addEventListener('click', async () => {
@@ -89,8 +108,9 @@ export class SettingsMidi {
                 this.midiOut.disable();
             } else {
                 enableBtn.disabled = true;
-                await this.midiOut.enable();
+                const on = await this.midiOut.enable();
                 enableBtn.disabled = false;
+                if (!on) this.sayWhyNoMidi();
             }
         });
 

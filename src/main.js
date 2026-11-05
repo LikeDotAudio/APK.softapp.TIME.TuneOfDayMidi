@@ -48,6 +48,33 @@ import { TabSettings } from './tabSettings.js';
 import { SaveItController } from './saveIt.js';
 import { MidiOutController } from './midiOut.js';
 
+/* What this app takes in, puts out and lets you control — the ? / F1 panel of
+   the shared softapp client (vendor/apk-softapp), when the page loaded it. */
+if (typeof window !== 'undefined' && window.APKSoftapp) window.APKSoftapp.describe({
+    name: 'Tune Of Day',
+    does: 'A tune seeded by the date and time: the same day, hour and minute always give the same chords, arpeggios and drums.',
+    inputs: [
+        { name: 'Seed', from: 'the clock hands (drag) and the calendar date; starts at now' },
+        { name: 'Style settings', from: 'genre, progression, key, vibe, chord size/voicing, arpeggiator and drum pickers' }
+    ],
+    outputs: [
+        { name: 'Sound', to: "this browser's audio output (Web Audio synth and drums)", kind: 'audio' },
+        { name: 'MIDI', to: 'a Web MIDI output you pick, or all of them, per part channel', kind: 'midi' },
+        { name: 'Settings file', to: 'tune-of-day-settings-<time>.json download (SAVE SETTINGS)', kind: 'file' },
+        { name: 'Recreation text', to: 'the summary box under SAVE SETTINGS, with a Copy button' }
+    ],
+    controls: [
+        { name: 'Engage', how: 'click the splash button to start (a browser needs a click before sound)' },
+        { name: 'Clock hands', how: 'drag the hour or minute hand; AM/PM toggles; the calendar picks the date' },
+        { name: 'Lock', how: 'the lock button freezes the seed so the clock stops moving it' },
+        { name: '4 / 8 / 16 bars', how: 'start or stop the loop of that length' },
+        { name: 'Tabs', how: 'Matrix, Keyboard and Settings (mixer channels, MIDI routing)' },
+        { name: 'Enable MIDI / Panic', how: 'Settings > MIDI: turn Web MIDI on/off, pick the output; Panic sends all-notes-off' },
+        { name: 'SAVE SETTINGS', how: 'locks the seed, shows the recreation text and downloads the settings .json' }
+    ],
+    problems: ['unsupported_browser', 'permission_denied', 'device_unreachable', 'script_error']
+});
+
 // Central State Coordinator
 const initialDate = new Date();
 const initialYear = initialDate.getFullYear();

@@ -11,6 +11,11 @@
     <!-- Target mounting point for the procedurally generated engine UI -->
     <div id="app"></div>
 
+    <!-- The shared softapp client (vendored; check.sh webshared/webtokens): the ? help
+         panel (F1) and what-to-do cards when something fails. Before the module. -->
+    <script src="vendor/apk-contracts/apk-contracts.global.js"></script>
+    <script src="vendor/apk-softapp/apk-softapp.js"></script>
+
     <!-- ES Module Main Entrypoint -->
     <script type="module" src="src/main.js"></script>
 </body>
