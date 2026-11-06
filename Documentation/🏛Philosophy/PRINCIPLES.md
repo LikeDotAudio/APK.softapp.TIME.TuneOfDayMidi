@@ -41,3 +41,7 @@ monorepo's `Documentation/🏛Philosophy/` (*Soft Apps*); this page names what t
 - **Its site has never been published.** `.github/workflows/deploy.yml` is kept on purpose; until
   the FTP secrets exist it skips with a warning rather than failing (see
   [DELIVERY.md](../🌍Publishing/DELIVERY.md)).
+
+## IFC and this app
+
+IFC (ISO 16739-1:2024, IFC4X3_ADD2) is the model interchange of the site: every page that saves a **model** of a building or a system writes its native JSON and an `.ifc` twin through `APKSoftapp.saveModel`. The Tune of the Day saves no such model, so it has **no `.ifc` twin, by design**. Its one download (`src/main.js`, Save It: `tune-of-day-settings-<time>.json`) is the generator's settings at a moment (the seeded music state and the MIDI port status), a snapshot of a composition, not of anything built. IFC has no word for a chord progression, an arpeggio or a MIDI channel. The BIM repository's model-page census (`DATABASE.server.BIM SRC/tools/ifc/editors_census.py --pages`, `NATIVE_BY_DESIGN`) holds this app to that reason: if it ever saves a model, it must call `saveModel` and leave that list.
