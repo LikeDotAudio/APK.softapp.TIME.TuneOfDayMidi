@@ -14,6 +14,9 @@
     <!-- The shared softapp client (vendored; check.sh webshared/webtokens): the ? help
          panel (F1) and what-to-do cards when something fails. Before the module. -->
     <script src="vendor/apk-contracts/apk-contracts.global.js"></script>
+    <!-- The bench bus (served by the OS; absent on tuneofday.like.audio, where
+         nothing is published): each chord goes out on Gui/Chords/TuneOfDay/Now. -->
+    <script src="/FrontEnd/shared/apk-bus.js"></script>
     <script src="vendor/apk-softapp/apk-softapp.js"></script>
 
     <!-- ES Module Main Entrypoint -->

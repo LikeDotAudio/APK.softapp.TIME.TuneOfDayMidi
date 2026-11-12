@@ -60,6 +60,7 @@ if (typeof window !== 'undefined' && window.APKSoftapp) window.APKSoftapp.descri
     outputs: [
         { name: 'Sound', to: "this browser's audio output (Web Audio synth and drums)", kind: 'audio' },
         { name: 'MIDI', to: 'a Web MIDI output you pick, or all of them, per part channel', kind: 'midi' },
+        { name: 'Chord now', to: 'the bench bus, each chord as it plays (the Guitar Chord Tab Maker follows it)', kind: 'bus', topic: 'APK.audio/Gui/Chords/TuneOfDay/Now' },
         { name: 'Settings file', to: 'tune-of-day-settings-<time>.json download (SAVE SETTINGS)', kind: 'file' },
         { name: 'Recreation text', to: 'the summary box under SAVE SETTINGS, with a Copy button' }
     ],
@@ -74,6 +75,33 @@ if (typeof window !== 'undefined' && window.APKSoftapp) window.APKSoftapp.descri
     ],
     problems: ['unsupported_browser', 'permission_denied', 'device_unreachable', 'script_error']
 });
+
+/* Each chord as it plays, on the bench bus — Gui/Chords/TuneOfDay/Now (live,
+   not retained): { name, notes (MIDI), step, steps, key, bpm }. The Guitar Chord
+   Tab Maker follows it. Off the bench (no APKBus, no broker) it sends nothing. */
+const chordBus = (() => {
+    const S = typeof window !== 'undefined' ? window.APKSoftapp : null;
+    const C = typeof window !== 'undefined' ? window.APKContracts : null;
+    let link = null;
+    let topic = null;
+    try { topic = C ? C.Topics.gui.topic(['Chords', 'TuneOfDay', 'Now']) : null; } catch (e) { topic = null; }
+    if (S && typeof S.bus === 'function' && topic && window.APKBus) {
+        S.bus({ clientId: 'tune-of-day-' + Math.random().toString(16).slice(2) }).then((l) => { link = l; });
+    }
+    return {
+        send(st, loop, notes) {
+            if (!link || !topic || !loop) return;
+            link.publish(topic, JSON.stringify({
+                name: (loop.preciseChords || [])[st.currentStepIndex] || null,
+                notes: Array.isArray(notes) ? notes : [],
+                step: st.currentStepIndex,
+                steps: (loop.chords || []).length,
+                key: st.keyName || null,
+                bpm: st.derivedBpm
+            }));
+        }
+    };
+})();
 
 // Central State Coordinator
 const initialDate = new Date();
@@ -701,6 +729,7 @@ function processPlaybackEngine() {
     
     // Render current active keys immediately
     tabKeyboard.update(state, targetNotes, null, false);
+    chordBus.send(state, currentLoopData, targetNotes);
 
     // Schedule next chord preview halfway through step duration
     let nextStepIdx = (state.currentStepIndex + 1) % totalStepsInLoop;
@@ -938,8 +967,9 @@ function processPlaybackEngine() {
 
 function toggleEngine(mode, targetButton, forceStart = false) {
     chordEngine.init();
-    arpEngine1.init(false);
-    arpEngine2.init(false);
+    // Every arpeggiator engine (they were arpEngine1/arpEngine2 once; those names
+    // no longer exist, and the throw stopped every loop button before it started).
+    for (let i = 1; i <= 8; i++) arpEngines[i].init(false);
     clearTimeout(playbackTimeout);
     clearTimeout(keyboardPreviewTimeout);
 
