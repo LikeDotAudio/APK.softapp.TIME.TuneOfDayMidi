@@ -37,5 +37,15 @@ Part of the APK:OS shell (the "Tune Of Day" tile, Utilities · Instruments) and 
 
 - **WS-03 No declared topic the app never publishes** — delivered above (`topic` removed from `display.json`; the OS defaults it).
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (report.ts: LogLine + ProblemRecord, System/Problems family) (`0713387`)
+- vendor/apk-softapp: re-vendored — every problem card is reported through the SDK (ROAD-3695 step 2) (`c1380e3`)
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (five report codes, ROAD-3695; unit-gate, ROAD-3684) (`2c8a2f6`)
+- Each chord on the bus (Gui/Chords/TuneOfDay/Now) for the Guitar Chord Tab Maker; the loop buttons start again (toggleEngine called arpEngine1/arpEngine2, gone since the eight-engine map, and threw) (`a509bb8`)
+- re-vendor apk-contracts web bundle: contracts 2.4.0 retires APK.audio/Tests/{suite} (ROAD-3729) (`1d154ad`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
