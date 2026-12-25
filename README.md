@@ -7,7 +7,7 @@
 ## 🧩 Architectural Role
 * **Family**: TIME (time, scheduling and sync)
 * **Category**: Utilities / Instruments (`display.json` `group` / `subGroup`)
-* **Pipeline Stage**: none (`display.json` `stage: null`) — a standalone instrument; it publishes nothing on the bus
+* **Pipeline Stage**: none (`display.json` `stage: null`) — a standalone instrument; on the bench it offers each chord on the bus
 
 ---
 
@@ -31,17 +31,17 @@ A standalone Git repository, mounted as a submodule at `PODS/POD.THIN/Softapps/T
 | `src/saveIt.js` | "Save & Recreate Vibe" — a copyable text summary of the current settings |
 | `src/style.js`, `src/style.css` | Styling |
 | `run.py` | Local static server |
-| `.github/workflows/deploy.yml` | FTPS publish to `tuneofday.like.audio` (see the note under Usage) |
+| `.apk.deploy.ini` | FTPS publish to `tuneofday.like.audio` (see the note under Usage) |
 
 ### Inputs and outputs
 * **Seed**: `state.date`, `state.hour`, `state.minute`. With the clock unlocked, the hands follow the system clock, advancing once a minute.
 * **Audio**: Web Audio, in the page. **MIDI**: Web MIDI (`navigator.requestMIDIAccess({ sysex: false })`), only after you enable it in the MIDI panel.
-* **Export**: locking the tune downloads `tune-of-day-settings-<timestamp>.json` (the state plus MIDI status). There is no import, no `localStorage`, no network call.
+* **Export**: locking the tune downloads `tune-of-day-settings-<timestamp>.json` (the state plus MIDI status). There is no import and no `localStorage`. On the bench, each chord is published on `APK.audio/Gui/Chords/TuneOfDay/Now`.
 
 ---
 
 ## 🚀 Usage & Integration
-* **Web Portal Entry**: `index.htm` — the OS shell tile "Tune Of Day" (`display.json`; no bus topic — the app neither publishes nor subscribes)
+* **Web Portal Entry**: `index.htm` — the OS shell tile "Tune Of Day" (`display.json`; publishes the current chord, subscribes to nothing)
 * **Remote Repository**: https://github.com/LikeDotAudio/APK.softapp.TIME.TuneOfDayMidi.git
 
 ```bash
@@ -54,7 +54,7 @@ npm test        # node unit tests of the seeded engine and MIDI out (tests/*.tes
 npm run smoke   # GET tuneofday.like.audio and one module it loads (network; SITE= to point elsewhere)
 ```
 
-> ⚠️ `.github/workflows/deploy.yml` is a live workflow here: on every push to `main` it publishes over FTPS to `tuneofday.like.audio` — once the `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` secrets exist. Until then its first step sees them missing, raises a "Deploy skipped" warning naming them and passes without uploading. `Documentation/`, `tests/`, `package.json`, `run.py` and `README.md` are never uploaded.
+> The site ships through `.apk.deploy.ini`, read by `.apk.scripts/deploy_all.py` in the APK.audio checkout (FTPS). It replaced the GitHub Actions workflow on 2026-10-31.
 
 ---
 
@@ -74,6 +74,8 @@ The depth lives in the wiki: [Documentation/README.md](Documentation/README.md) 
 
 ## 🛣 Plans
 Plans live only in the monorepo roadmap: `Documentation/🛣Roadmap/roadmap.htm`.
+
+**Documentation:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
 
 <!-- wiki:smoke -->
 **Smoke test** — ✅ PASS 2/2 since 2026-11-12 00:40 EST — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
